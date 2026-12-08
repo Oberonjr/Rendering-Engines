@@ -1,7 +1,7 @@
 //
 // Created by matei on 13/11/2026.
 //
-
+#pragma once
 #ifndef RAWENGINE_OBJECT_H
 #define RAWENGINE_OBJECT_H
 #include <glm/fwd.hpp>

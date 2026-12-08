@@ -6,10 +6,19 @@ out vec3 fPos;
 out vec3 fNor;
 out vec2 uv;
 
+struct mvpType
+{
+    mat4 modelMatrix;
+    mat4 viewMatrix;
+    mat4 projectionMatrix;
+};
+
+uniform mvpType MVP;
+
 void main()
 {
-   fPos = aPos;
-   fNor = aNor;
+   fPos = (MVP.modelMatrix * vec4(aPos, 1.0)).xyz;;
+   fNor = (MVP.modelMatrix * vec4(aNor, 0.0)).xyz;
    uv = aUv;
-   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
+   gl_Position = MVP.projectionMatrix * MVP.viewMatrix * MVP.modelMatrix * vec4(aPos, 1.0);
 }

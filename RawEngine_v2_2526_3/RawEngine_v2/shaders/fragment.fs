@@ -6,10 +6,18 @@ struct pointLight {
     vec4 lightColor;
 };
 
-uniform vec4 ambientLight;
+struct mvpType
+{
+    mat4 modelMatrix;
+    mat4 viewMatrix;
+    mat4 projectionMatrix;
+};
 
+uniform vec4 ambientLight;
 uniform vec3 pointLightPosition;
 uniform vec4 pointLightColor;
+
+uniform mvpType MVP;
 
 in vec3 fPos;
 in vec3 fNor;

@@ -25,6 +25,10 @@ set(IMGUI_SOURCES
         CustomScripts/object.h
         CustomScripts/lightSource.cpp
         CustomScripts/lightSource.h
+        CustomScripts/shaderProgram.cpp
+        CustomScripts/shaderProgram.h
+        CustomScripts/shaderData.cpp
+        CustomScripts/shaderData.h
 )
 
 include_directories(core CustomScripts)
@@ -38,6 +42,10 @@ add_executable(RawEngine main.cpp
         core/vertex.h
         core/model.cpp
         core/model.h
+        CustomScripts/shaderProgram.cpp
+        CustomScripts/shaderProgram.h
+        CustomScripts/shaderData.cpp
+        CustomScripts/shaderData.h
 )
 
 add_custom_command(

@@ -1,7 +1,7 @@
 //
 // Created by matei on 23/10/2026.
 //
-
+#pragma once
 #ifndef RAWENGINE_CAMERA_H
 #define RAWENGINE_CAMERA_H
 #include <glm/fwd.hpp>

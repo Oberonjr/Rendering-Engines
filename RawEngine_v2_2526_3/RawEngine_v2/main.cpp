@@ -5,6 +5,9 @@
 #include <fstream>
 #include <sstream>
 #include <algorithm>
+
+#include "shaderData.h"
+#include "shaderProgram.h"
 #include "core/mesh.h"
 #include "core/assimpLoader.h"
 #include "core/texture.h"
@@ -28,7 +31,7 @@
 #include <imgui_impl_opengl3.h>
 #endif
 
-static camera *cam = new camera(glm::vec3(0.0f, 0.0f,10.0f),glm::vec3(0.0f, 0.0f, 0.0f));
+camera cam(glm::vec3(0.0f, 0.0f,10.0f),glm::vec3(0.0f, 0.0f, 0.0f));
 
 int g_width = 800;
 int g_height = 600;
@@ -39,17 +42,17 @@ void processInput(GLFWwindow *window) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        cam->moveCamera(glm::vec3(0.0f, 0.0f, 0.1f));
+        cam.moveCamera(glm::vec3(0.0f, 0.0f, 0.1f));
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        cam->moveCamera(glm::vec3(0.0f, 0.0f, -0.1f));
+        cam.moveCamera(glm::vec3(0.0f, 0.0f, -0.1f));
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        cam->moveCamera(glm::vec3(0.1f, 0.0f, 0.0f));
+        cam.moveCamera(glm::vec3(0.1f, 0.0f, 0.0f));
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        cam->moveCamera(glm::vec3(-0.1f, 0.0f, 0.0f));
+        cam.moveCamera(glm::vec3(-0.1f, 0.0f, 0.0f));
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        cam->moveCamera(glm::vec3(0.0f, 0.1f, 0.0f));
+        cam.moveCamera(glm::vec3(0.0f, 0.1f, 0.0f));
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
-        cam->moveCamera(glm::vec3(0.0f, -0.1f, 0.0f));
+        cam.moveCamera(glm::vec3(0.0f, -0.1f, 0.0f));
 }
 
 void framebufferSizeCallback(GLFWwindow *window,
@@ -132,26 +135,8 @@ int main() {
     const GLuint fragmentShader = generateShader("shaders/fragment.fs", GL_FRAGMENT_SHADER);
     const GLuint textureShader = generateShader("shaders/texture.fs", GL_FRAGMENT_SHADER);
 
-    int success;
-    char infoLog[512];
-    const unsigned int modelShaderProgram = glCreateProgram();
-    glAttachShader(modelShaderProgram, modelVertexShader);
-    glAttachShader(modelShaderProgram, fragmentShader);
-    glLinkProgram(modelShaderProgram);
-    glGetProgramiv(modelShaderProgram, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(modelShaderProgram, 512, NULL, infoLog);
-        printf("Error! Making Shader Program: %s\n", infoLog);
-    }
-    const unsigned int textureShaderProgram = glCreateProgram();
-    glAttachShader(textureShaderProgram, modelVertexShader);
-    glAttachShader(textureShaderProgram, textureShader);
-    glLinkProgram(textureShaderProgram);
-    glGetProgramiv(textureShaderProgram, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(textureShaderProgram, 512, NULL, infoLog);
-        printf("Error! Making Shader Program: %s\n", infoLog);
-    }
+    core::shaderProgram modelShaderProgram(modelVertexShader, fragmentShader);
+    core::shaderProgram textureShaderProgram(modelVertexShader, textureShader);
 
     glDeleteShader(modelVertexShader);
     glDeleteShader(fragmentShader);
@@ -169,25 +154,30 @@ int main() {
     glClearColor(clearColor.r,
                  clearColor.g, clearColor.b, clearColor.a);
     //VP
-
     glm::mat4 projection = glm::perspective(glm::radians(45.0f), static_cast<float>(g_width) / static_cast<float>(g_height), 0.1f, 100.0f);
-    GLint mvpMatrixUniform = glGetUniformLocation(modelShaderProgram, "mvpMatrix");
-    GLint textureModelUniform = glGetUniformLocation(textureShaderProgram, "mvpMatrix");
-    GLint textureUniform = glGetUniformLocation(textureShaderProgram, "text");
-    GLint ambientLightUniformTexture = glGetUniformLocation(textureShaderProgram, "ambientLight");
-    GLint ambientLightUniformModel = glGetUniformLocation(modelShaderProgram, "ambientLight");
-    GLint pointLightPositionUniformModel = glGetUniformLocation(modelShaderProgram, "pointLightPosition");
-    GLint pointLightColorUniformModel = glGetUniformLocation(modelShaderProgram, "pointLightColor");
-    GLint mvpMatrixModel = glGetUniformLocation(modelShaderProgram, "modelMatrix");
-    GLint mvpMatrixView = glGetUniformLocation(modelShaderProgram, "viewMatrix");
-    GLint mvpMatrixProjection = glGetUniformLocation(modelShaderProgram, "projectionMatrix");
+    core::shaderData modelShaderData(modelShaderProgram.shaderProgramType);
+    modelShaderData.GetUniforms();
+    core::shaderData textureShaderData(modelShaderProgram.shaderProgramType);
+    textureShaderData.GetUniforms();
 
-    glUseProgram(textureShaderProgram);
+
+    GLint textureUniform = glGetUniformLocation(textureShaderProgram.shaderProgramType, "text");
+    GLint ambientLightUniformTexture = glGetUniformLocation(textureShaderProgram.shaderProgramType, "ambientLight");
+    GLint ambientLightUniformModel = glGetUniformLocation(modelShaderProgram.shaderProgramType, "ambientLight");
+    GLint pointLightPositionUniformModel = glGetUniformLocation(modelShaderProgram.shaderProgramType, "pointLightPosition");
+    GLint pointLightColorUniformModel = glGetUniformLocation(modelShaderProgram.shaderProgramType, "pointLightColor");
+
+
+    // GLint mvpMatrixModel = glGetUniformLocation(modelShaderProgram.shaderProgramType, "modelMatrix");
+    // GLint mvpMatrixView = glGetUniformLocation(modelShaderProgram.shaderProgramType, "viewMatrix");
+    // GLint mvpMatrixProjection = glGetUniformLocation(modelShaderProgram.shaderProgramType, "projectionMatrix");
+
+    glUseProgram(textureShaderProgram.shaderProgramType);
     glUniform4f(ambientLightUniformTexture, 0.0,1.0,0.0, 0.3);
 
-    glUseProgram(modelShaderProgram);
+    glUseProgram(modelShaderProgram.shaderProgramType);
     glUniform4f(ambientLightUniformModel, 0.01f, 0.01f, 0.01f, 1.0f);
-    glUniform3f(pointLightPositionUniformModel, 3.0f, 2.0f, 0.0f);
+    glUniform3f(pointLightPositionUniformModel, -5.0f, -4.0f, 0.0f);
     glUniform4f(pointLightColorUniformModel, 1.0f, 1.0f, 1.0f, 1.0f);
 
 
@@ -205,13 +195,12 @@ int main() {
         ImGui::Text("Hello :)");
         ImGui::End();
 
-
-
         processInput(window);
         suzanne.rotate(glm::vec3(0.0f, 1.0f, 0.0f), glm::radians(rotationStrength) * static_cast<float>(deltaTime));
 
-        glUseProgram(textureShaderProgram);
-        glUniformMatrix4fv(textureModelUniform, 1, GL_FALSE, glm::value_ptr(projection * cam->GetViewMatrix() * quadModel.getTransform()));
+        glUseProgram(textureShaderProgram.shaderProgramType);
+        textureShaderData.ApplyMatrixUniforms(quadModel.getTransform(),cam.GetViewMatrix(), projection);
+        //glUniformMatrix4fv(textureModelUniform, 1, GL_FALSE, glm::value_ptr(projection * cam.GetViewMatrix() * quadModel.getTransform()));
         glActiveTexture(GL_TEXTURE0);
         glUniform1i(textureUniform, 0);
         glBindTexture(GL_TEXTURE_2D, cmgtGatoTexture.getId());
@@ -219,11 +208,12 @@ int main() {
         glBindVertexArray(0);
         glActiveTexture(GL_TEXTURE0);
 
-        glUseProgram(modelShaderProgram);
-        glUniformMatrix4fv(mvpMatrixProjection,1,GL_FALSE, glm::value_ptr(projection));
-        glUniformMatrix4fv(mvpMatrixView, 1, GL_FALSE, glm::value_ptr(cam->GetViewMatrix()));
-        glUniformMatrix4fv(mvpMatrixModel, 1, GL_FALSE, glm::value_ptr(suzanne.getTransform()));
-        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(projection * cam->GetViewMatrix() * suzanne.getTransform()));
+        glUseProgram(modelShaderProgram.shaderProgramType);
+        modelShaderData.ApplyMatrixUniforms(suzanne.getTransform(), cam.GetViewMatrix(), projection);
+        // glUniformMatrix4fv(mvpMatrixProjection,1,GL_FALSE, glm::value_ptr(projection));
+        // glUniformMatrix4fv(mvpMatrixView, 1, GL_FALSE, glm::value_ptr(cam.GetViewMatrix()));
+        // glUniformMatrix4fv(mvpMatrixModel, 1, GL_FALSE, glm::value_ptr(suzanne.getTransform()));
+        //glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(projection * cam.GetViewMatrix() * suzanne.getTransform()));
         suzanne.render();
         glBindVertexArray(0);
 
@@ -237,7 +227,7 @@ int main() {
         currentTime = finishFrameTime;
     }
 
-    glDeleteProgram(modelShaderProgram);
+    glDeleteProgram(modelShaderProgram.shaderProgramType);
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();

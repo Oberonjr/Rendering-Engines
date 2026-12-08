@@ -1,7 +1,7 @@
 //
 // Created by matei on 23/10/2026.
 //
-
+#pragma once
 #ifndef RAWENGINE_BASICDEFINITIONS_H
 #define RAWENGINE_BASICDEFINITIONS_H
 #include <glm/vec3.hpp>
