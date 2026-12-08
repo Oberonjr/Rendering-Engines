@@ -4,7 +4,7 @@ in vec3 fNor;
 in vec2 uv;
 uniform sampler2D text;
 uniform vec4 ambientLight;
-
+uniform vec3 cameraPos;
 void main()
 {
     vec4 diffuse = texture(text, uv);

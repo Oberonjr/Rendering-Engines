@@ -16,6 +16,9 @@ struct mvpType
 uniform vec4 ambientLight;
 uniform vec3 pointLightPosition;
 uniform vec4 pointLightColor;
+uniform vec3 cameraPos;
+float specularStrength = 0.75;
+
 
 uniform mvpType MVP;
 
@@ -31,6 +34,10 @@ void main()
     float diffuse = max(dot(lightDirection, normalize(fNor)),0);
     vec3 ambientTerm = ambientColor * objectColor;
     vec3 diffuseTerm = diffuse * pointLightColor.xyz * objectColor;
-    vec3 result = diffuseTerm + ambientTerm;
+    vec3 viewDir = normalize(cameraPos - fPos);
+    vec3 reflectDir = reflect(-lightDirection, fNor);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 256);
+    vec3 specularTerm = specularStrength * spec * pointLightColor.xyz;
+    vec3 result = diffuseTerm + ambientTerm + specularTerm;
    FragColor = vec4(result, 1);
 }

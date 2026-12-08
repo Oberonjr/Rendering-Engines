@@ -9,6 +9,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
+
+#include "camera.h"
 #include "imgui_impl_opengl3_loader.h"
 
 namespace core
@@ -19,11 +21,13 @@ namespace core
         shaderData(GLuint shaderProgram);
         ~shaderData();
         GLuint shaderProgram;
-        GLint modelMatrixUniform{};
-        GLint viewMatrixUniform{};
-        GLint projectionMatrixUniform{};
+        GLint cameraPosition;
+        GLint modelMatrixUniform;
+        GLint viewMatrixUniform;
+        GLint projectionMatrixUniform;
         void GetUniforms();
         void ApplyMatrixUniforms(glm::mat4 modelMatrix, glm::mat4 viewMatrix, glm::mat4 projectionMatrix) const;
+        void UpdateCameraPosition(camera cam);
     };
 }
 

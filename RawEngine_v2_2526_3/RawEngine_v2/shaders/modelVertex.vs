@@ -17,6 +17,7 @@ struct mvpType
 
 uniform mvpType MVP;
 
+
 void main() {
   fPos = (MVP.modelMatrix * vec4(aPos, 1.0)).xyz;
   fNor = (MVP.modelMatrix * vec4(aNor, 0.0)).xyz;

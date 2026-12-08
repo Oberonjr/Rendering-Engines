@@ -177,7 +177,7 @@ int main() {
 
     glUseProgram(modelShaderProgram.shaderProgramType);
     glUniform4f(ambientLightUniformModel, 0.01f, 0.01f, 0.01f, 1.0f);
-    glUniform3f(pointLightPositionUniformModel, -5.0f, -4.0f, 0.0f);
+    glUniform3f(pointLightPositionUniformModel, -3.0f, -2.0f, 2.0f);
     glUniform4f(pointLightColorUniformModel, 1.0f, 1.0f, 1.0f, 1.0f);
 
 
@@ -193,6 +193,8 @@ int main() {
         ImGui::NewFrame();
         ImGui::Begin("Raw Engine v2");
         ImGui::Text("Hello :)");
+        std::string txt = "Camera position: \n" + std::to_string(cam.GetCameraPosition().x) + ", " + std::to_string(cam.GetCameraPosition().y) + ",\n " + std::to_string(cam.GetCameraPosition().z);
+        ImGui::Text(txt.c_str());
         ImGui::End();
 
         processInput(window);
@@ -200,7 +202,6 @@ int main() {
 
         glUseProgram(textureShaderProgram.shaderProgramType);
         textureShaderData.ApplyMatrixUniforms(quadModel.getTransform(),cam.GetViewMatrix(), projection);
-        //glUniformMatrix4fv(textureModelUniform, 1, GL_FALSE, glm::value_ptr(projection * cam.GetViewMatrix() * quadModel.getTransform()));
         glActiveTexture(GL_TEXTURE0);
         glUniform1i(textureUniform, 0);
         glBindTexture(GL_TEXTURE_2D, cmgtGatoTexture.getId());
@@ -210,10 +211,7 @@ int main() {
 
         glUseProgram(modelShaderProgram.shaderProgramType);
         modelShaderData.ApplyMatrixUniforms(suzanne.getTransform(), cam.GetViewMatrix(), projection);
-        // glUniformMatrix4fv(mvpMatrixProjection,1,GL_FALSE, glm::value_ptr(projection));
-        // glUniformMatrix4fv(mvpMatrixView, 1, GL_FALSE, glm::value_ptr(cam.GetViewMatrix()));
-        // glUniformMatrix4fv(mvpMatrixModel, 1, GL_FALSE, glm::value_ptr(suzanne.getTransform()));
-        //glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(projection * cam.GetViewMatrix() * suzanne.getTransform()));
+        modelShaderData.UpdateCameraPosition(cam);
         suzanne.render();
         glBindVertexArray(0);
 

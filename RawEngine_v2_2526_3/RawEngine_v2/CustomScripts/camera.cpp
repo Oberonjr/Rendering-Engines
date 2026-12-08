@@ -48,4 +48,5 @@ void camera::setCameraRight(glm::vec3 right) {
 void camera::moveCamera(glm::vec3 direction) {
 
     viewMatrix = glm::translate(viewMatrix, direction);
+    cameraPos += direction;
 }
