@@ -16,15 +16,19 @@ struct mvpType
 uniform vec4 ambientLight;
 uniform vec3 pointLightPosition;
 uniform vec4 pointLightColor;
-uniform vec3 cameraPos;
 float specularStrength = 0.75;
 
+//Attenuation Formulae
+float constantAttenuation = 1.0;
+float linearAttenuation = 0.09;
+float quadraticAttenuation = 0.032;
 
 uniform mvpType MVP;
 
 in vec3 fPos;
 in vec3 fNor;
 in vec2 uv;
+in vec3 viewDir;
 
 void main()
 {
@@ -34,10 +38,11 @@ void main()
     float diffuse = max(dot(lightDirection, normalize(fNor)),0);
     vec3 ambientTerm = ambientColor * objectColor;
     vec3 diffuseTerm = diffuse * pointLightColor.xyz * objectColor;
-    vec3 viewDir = normalize(cameraPos - fPos);
     vec3 reflectDir = reflect(-lightDirection, fNor);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 256);
+    float spec = pow(max(dot(normalize(viewDir), reflectDir), 0.0), 32);
     vec3 specularTerm = specularStrength * spec * pointLightColor.xyz;
-    vec3 result = diffuseTerm + ambientTerm + specularTerm;
+    float lightDistance = length(pointLightPosition - fPos);
+    float attenuation = 1.0 / (constantAttenuation + linearAttenuation * lightDistance + quadraticAttenuation * pow(lightDistance, 2.0));
+    vec3 result = (diffuseTerm + ambientTerm + specularTerm) * attenuation;
    FragColor = vec4(result, 1);
 }

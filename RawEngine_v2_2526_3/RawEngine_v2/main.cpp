@@ -147,7 +147,7 @@ int main() {
     quadModel.translate(glm::vec3(0,0,-2.5));
     quadModel.scale(glm::vec3(5, 5, 1));
 
-    core::Model suzanne = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
+    core::Model suzanne = core::AssimpLoader::loadModel("models/sphere.fbx");
     core::Texture cmgtGatoTexture("textures/CMGaTo_crop.png");
 
     glm::vec4 clearColor = glm::vec4(0.2f, 0.2f, 0.2f, 1.0f);
@@ -177,7 +177,7 @@ int main() {
 
     glUseProgram(modelShaderProgram.shaderProgramType);
     glUniform4f(ambientLightUniformModel, 0.01f, 0.01f, 0.01f, 1.0f);
-    glUniform3f(pointLightPositionUniformModel, -3.0f, -2.0f, 2.0f);
+    glUniform3f(pointLightPositionUniformModel, 0.0f, 0.0f, 2.0f);
     glUniform4f(pointLightColorUniformModel, 1.0f, 1.0f, 1.0f, 1.0f);
 
 
